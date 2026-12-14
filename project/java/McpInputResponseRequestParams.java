@@ -10,7 +10,7 @@ import java.util.List;
 import lombok.*;
 
 /**
-  Parameters a client request may carry: its responses to an input-required result's requests, and the state the server returned.
+  Parameters a `prompts/get`, `resources/read` or `tools/call` request may carry: its responses to an input-required result's requests, and the state the server returned.
 **/
 @Data
 @EqualsAndHashCode(callSuper=false)

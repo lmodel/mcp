@@ -44,7 +44,7 @@ def test_upstream_holds_only_the_pinned_files():
         if path.is_file()
     }
     assert found == set(_watch().pins())
-    assert len(found) == 132
+    assert len(found) == 134
 
 
 def test_copies_match_the_pinned_blobs():
@@ -59,7 +59,7 @@ def test_the_schema_names_the_pinned_version():
     watch = _watch()
     header = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
     assert header["version"] == watch.VERSION
-    assert header["source"].endswith(f"/tree/{watch.TAG}/{watch.FOLDER}")
+    assert header["source"].endswith(f"/tree/{watch.COMMIT}/{watch.FOLDER}")
     assert header["license"] == "Apache-2.0"
     assert (
         f"/{watch.TAG}/{watch.FOLDER}/schema.json#/$defs/"
@@ -68,16 +68,9 @@ def test_the_schema_names_the_pinned_version():
 
 
 def test_the_converter_reads_the_pinned_version():
-    assert _module(CONVERTER, "converter_pins").VERSION == _watch().VERSION
-
-
-def test_the_branch_edits_are_ones_the_pins_know():
-    """The watch excuses only pinned files the default branch has edited."""
-    watch = _watch()
-    pinned = {p.removeprefix(f"{watch.SPEC}/") for p in watch.pins()}
-    assert set(watch.EDITED_ON_BRANCH) <= pinned
-    for path, sha in watch.EDITED_ON_BRANCH.items():
-        assert watch.pins()[f"{watch.SPEC}/{path}"] != sha, path
+    converter = _module(CONVERTER, "converter_pins")
+    assert converter.VERSION == _watch().VERSION
+    assert converter.COMMIT == _watch().COMMIT
 
 
 def test_the_notice_carries_what_the_licences_ask():
@@ -89,7 +82,8 @@ def test_the_notice_carries_what_the_licences_ask():
         "Model Context Protocol a Series of LF Projects, LLC",
         "Apache License, Version 2.0",
         "MIT License",
-        f"at the tag {watch.TAG}, commit {watch.COMMIT[:7]}",
+        f"at commit {watch.COMMIT[:7]}",
+        f"the tag {watch.TAG}, commit {watch.TAG_COMMIT[:7]}",
         "does not imply endorsement",
         "word for word",
     ):

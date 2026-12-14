@@ -6,6 +6,7 @@ modelcontextprotocol/schema/2026-07-28/examples/CallToolRequest/call-tool-reques
 modelcontextprotocol/schema/2026-07-28/examples/CallToolRequestParams/get-weather-tool-call-params.json	c65f9ceae8a1112bd9c93f67e87885594533ffdb
 modelcontextprotocol/schema/2026-07-28/examples/CallToolRequestParams/tool-call-params-with-progress-token.json	8335d11a4e956db27f279df405ea1b79296dda0c
 modelcontextprotocol/schema/2026-07-28/examples/CallToolResult/invalid-tool-input-error.json	59648895c2b8352198b7243cba149cf08142502f
+modelcontextprotocol/schema/2026-07-28/examples/CallToolResult/missing-required-argument-error.json	6b411e89e3a65999f660558afa7a1c2bbab30629
 modelcontextprotocol/schema/2026-07-28/examples/CallToolResult/result-with-array-structured-content.json	ccb136143b9747f326056c8e8aabb7937720f667
 modelcontextprotocol/schema/2026-07-28/examples/CallToolResult/result-with-structured-content.json	b7a9cdb80f71b7a919f3f1abd797c643931d5e1f
 modelcontextprotocol/schema/2026-07-28/examples/CallToolResult/result-with-unstructured-text.json	4f54c48d0acf4f227f9769f89638a4ddcdb8c115
@@ -56,6 +57,7 @@ modelcontextprotocol/schema/2026-07-28/examples/InputResponses/elicitation-and-s
 modelcontextprotocol/schema/2026-07-28/examples/InternalError/unexpected-error.json	2560c88d32fbcbc330d1909de0bd193fe37279e5
 modelcontextprotocol/schema/2026-07-28/examples/InvalidParamsError/invalid-cursor.json	674bb5422d85195c65e5ed661ab8ca3ebc64ec0c
 modelcontextprotocol/schema/2026-07-28/examples/InvalidParamsError/invalid-tool-arguments.json	afa93c8b4a3689c2339bf2243cd93d8b2bafafef
+modelcontextprotocol/schema/2026-07-28/examples/InvalidParamsError/malformed-tool-call.json	88c89a55dcd9bbe127b3a006796f67290ac7c20c
 modelcontextprotocol/schema/2026-07-28/examples/InvalidParamsError/unknown-prompt.json	741e88b0d740f3480640ce1ceabd3f9f2e01fada
 modelcontextprotocol/schema/2026-07-28/examples/InvalidParamsError/unknown-tool.json	bde98fa520093f7d11c6214c74eb7cb6e0453ddb
 modelcontextprotocol/schema/2026-07-28/examples/ListPromptsRequest/list-prompts-request.json	9fa881f332eda13c6af3b23278bdb97c7536e0cb
@@ -117,7 +119,7 @@ modelcontextprotocol/schema/2026-07-28/examples/TextResourceContents/text-file-c
 modelcontextprotocol/schema/2026-07-28/examples/TitledMultiSelectEnumSchema/titled-color-multi-select-schema.json	e6b9e6f8a09ae5b11ca509a01a79d3e36774b6f6
 modelcontextprotocol/schema/2026-07-28/examples/TitledSingleSelectEnumSchema/titled-color-select-schema.json	d1a4689195e604dc2a77d827a0d47e7b2f0f5728
 modelcontextprotocol/schema/2026-07-28/examples/Tool/tool-with-array-output-schema.json	8c7edec6237a12b1c76fb3af13c9430212840306
-modelcontextprotocol/schema/2026-07-28/examples/Tool/tool-with-composition-input-schema.json	7c7253af9f356759cff39c8f9746dfa16c212a8b
+modelcontextprotocol/schema/2026-07-28/examples/Tool/tool-with-composition-input-schema.json	aaaf501f4ed3febbd3ec904c70d4a300b5d05624
 modelcontextprotocol/schema/2026-07-28/examples/Tool/with-default-2020-12-input-schema.json	d79a00eeaa7cca70a61a9606148ec5ee433d2512
 modelcontextprotocol/schema/2026-07-28/examples/Tool/with-explicit-draft-07-input-schema.json	698d95b86549291e0acde11955f64e60b6e7eb71
 modelcontextprotocol/schema/2026-07-28/examples/Tool/with-no-parameters.json	04a3a4e956385db9a7a0533f97351dc1f2a14d20
@@ -128,5 +130,5 @@ modelcontextprotocol/schema/2026-07-28/examples/ToolUseContent/get-weather-tool-
 modelcontextprotocol/schema/2026-07-28/examples/UnsupportedProtocolVersionError/unsupported-version.json	e241ba0d67c5da33b9972d4c267b43b26eb10bd6
 modelcontextprotocol/schema/2026-07-28/examples/UntitledMultiSelectEnumSchema/color-multi-select-schema.json	d63467e7ee209a45a9d9241c8ebcbbc7546c9601
 modelcontextprotocol/schema/2026-07-28/examples/UntitledSingleSelectEnumSchema/color-select-schema.json	13e05d57895229928598c03d32c910f391655ab3
-modelcontextprotocol/schema/2026-07-28/schema.json	213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8
-modelcontextprotocol/schema/2026-07-28/schema.ts	9b55feeb412bc3ae877f2eac10b5c01ba29a2eed
+modelcontextprotocol/schema/2026-07-28/schema.json	347f549a42ae859bd2c2d86f625a892a96e86012
+modelcontextprotocol/schema/2026-07-28/schema.ts	fdb73f0f763ee7b3dec25faf84b8af9318049b93

@@ -4,7 +4,7 @@ description: 'The messages and objects of the Model Context Protocol, version 20
   and the tools, resources, prompts, content and capabilities they carry. Generated
   from MCP''s own files by scripts/mcp_to_linkml.py.'
 title: Model Context Protocol (MCP) 2026-07-28
-source: https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2026-07-28/schema/2026-07-28
+source: https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2bbace557bbf2cb5d03d6f9b48905415cd7607b0/schema/2026-07-28
 see_also:
 - https://lmodel.github.io/mcp
 - https://modelcontextprotocol.io/specification/2026-07-28
@@ -6531,10 +6531,14 @@ slots:
       \ `type` \u2014 including\ncomposition keywords (`oneOf`, `anyOf`, `allOf`,\
       \ `not`), conditional keywords\n(`if`/`then`/`else`), reference keywords (`$ref`,\
       \ `$defs`, `$anchor`), and any other\nstandard validation or annotation keywords.\n\
-      \nProperty schemas may carry an `x-mcp-header` annotation to mirror the\nargument\
-      \ value into an HTTP header on the Streamable HTTP transport. See\nthe Streamable\
-      \ HTTP transport specification for the validity and\nextraction rules.\n\nDefaults\
-      \ to JSON Schema 2020-12 when no explicit `$schema` is provided."
+      \nWhen using composition keywords, declare `properties` at the schema root and\
+      \ keep the\nbranches to presence assertions such as `required`. A subschema\
+      \ that fails on a type\nerror is indistinguishable from one that does not apply,\
+      \ so type constraints placed\ninside `oneOf` branches are not enforced for whichever\
+      \ branch does not match.\n\nProperty schemas may carry an `x-mcp-header` annotation\
+      \ to mirror the\nargument value into an HTTP header on the Streamable HTTP transport.\
+      \ See\nthe Streamable HTTP transport specification for the validity and\nextraction\
+      \ rules.\n\nDefaults to JSON Schema 2020-12 when no explicit `$schema` is provided."
     from_schema: https://w3id.org/lmodel/mcp
     slot_uri: mcp:inputSchema
     alias: inputSchema
@@ -11589,8 +11593,9 @@ classes:
   McpInputResponseRequestParams:
     name: McpInputResponseRequestParams
     definition_uri: https://w3id.org/lmodel/mcp/McpInputResponseRequestParams
-    description: 'Parameters a client request may carry: its responses to an input-required
-      result''s requests, and the state the server returned.'
+    description: 'Parameters a `prompts/get`, `resources/read` or `tools/call` request
+      may carry: its responses to an input-required result''s requests, and the state
+      the server returned.'
     from_schema: https://w3id.org/lmodel/mcp
     exact_mappings:
     - mcp_schema:InputResponseRequestParams
@@ -11689,18 +11694,21 @@ classes:
       validation:
 
 
-      - **Tools**: Unknown tool name or invalid tool arguments
+      - **Tools**: Unknown tool name, or a request that does not satisfy the `CallToolRequest`
+      schema. Invalid tool arguments are instead reported as tool execution errors,
+      with `isError` set to true
 
       - **Prompts**: Unknown prompt name or missing required arguments
 
       - **Pagination**: Invalid or expired cursor values
 
-      - **Logging**: Invalid log level
+      - **Logging** (deprecated): Invalid log level
 
       - **Elicitation**: Server requests an elicitation mode not declared in client
       capabilities
 
-      - **Sampling**: Missing tool result or tool results mixed with other content'
+      - **Sampling** (deprecated): Missing tool result or tool results mixed with
+      other content'
     in_subset:
     - errors
     from_schema: https://w3id.org/lmodel/mcp
@@ -13471,9 +13479,10 @@ classes:
   McpPrimitiveSchemaDefinition:
     name: McpPrimitiveSchemaDefinition
     definition_uri: https://w3id.org/lmodel/mcp/McpPrimitiveSchemaDefinition
-    description: 'Restricted schema definitions that only allow primitive types
+    description: 'Restricted schema definitions for strings, numbers, booleans, and
+      enums,
 
-      without nested objects or arrays.'
+      without nested objects. The only arrays allowed are multi-select enums.'
     in_subset:
     - elicitation_create
     from_schema: https://w3id.org/lmodel/mcp
@@ -15966,11 +15975,16 @@ classes:
           \ may appear alongside `type` \u2014 including\ncomposition keywords (`oneOf`,\
           \ `anyOf`, `allOf`, `not`), conditional keywords\n(`if`/`then`/`else`),\
           \ reference keywords (`$ref`, `$defs`, `$anchor`), and any other\nstandard\
-          \ validation or annotation keywords.\n\nProperty schemas may carry an `x-mcp-header`\
-          \ annotation to mirror the\nargument value into an HTTP header on the Streamable\
-          \ HTTP transport. See\nthe Streamable HTTP transport specification for the\
-          \ validity and\nextraction rules.\n\nDefaults to JSON Schema 2020-12 when\
-          \ no explicit `$schema` is provided."
+          \ validation or annotation keywords.\n\nWhen using composition keywords,\
+          \ declare `properties` at the schema root and keep the\nbranches to presence\
+          \ assertions such as `required`. A subschema that fails on a type\nerror\
+          \ is indistinguishable from one that does not apply, so type constraints\
+          \ placed\ninside `oneOf` branches are not enforced for whichever branch\
+          \ does not match.\n\nProperty schemas may carry an `x-mcp-header` annotation\
+          \ to mirror the\nargument value into an HTTP header on the Streamable HTTP\
+          \ transport. See\nthe Streamable HTTP transport specification for the validity\
+          \ and\nextraction rules.\n\nDefaults to JSON Schema 2020-12 when no explicit\
+          \ `$schema` is provided."
         alias: inputSchema
         range: McpToolInputSchema
         required: true
@@ -16108,10 +16122,14 @@ classes:
       \ `type` \u2014 including\ncomposition keywords (`oneOf`, `anyOf`, `allOf`,\
       \ `not`), conditional keywords\n(`if`/`then`/`else`), reference keywords (`$ref`,\
       \ `$defs`, `$anchor`), and any other\nstandard validation or annotation keywords.\n\
-      \nProperty schemas may carry an `x-mcp-header` annotation to mirror the\nargument\
-      \ value into an HTTP header on the Streamable HTTP transport. See\nthe Streamable\
-      \ HTTP transport specification for the validity and\nextraction rules.\n\nDefaults\
-      \ to JSON Schema 2020-12 when no explicit `$schema` is provided."
+      \nWhen using composition keywords, declare `properties` at the schema root and\
+      \ keep the\nbranches to presence assertions such as `required`. A subschema\
+      \ that fails on a type\nerror is indistinguishable from one that does not apply,\
+      \ so type constraints placed\ninside `oneOf` branches are not enforced for whichever\
+      \ branch does not match.\n\nProperty schemas may carry an `x-mcp-header` annotation\
+      \ to mirror the\nargument value into an HTTP header on the Streamable HTTP transport.\
+      \ See\nthe Streamable HTTP transport specification for the validity and\nextraction\
+      \ rules.\n\nDefaults to JSON Schema 2020-12 when no explicit `$schema` is provided."
     in_subset:
     - tools_list
     from_schema: https://w3id.org/lmodel/mcp
@@ -16549,6 +16567,6 @@ classes:
       allowed: true
 metamodel_version: 1.12.0
 source_file: mcp.yaml
-source_file_date: '2026-11-07T11:30:56'
-source_file_size: 219587
+source_file_date: '2026-12-14T23:00:09'
+source_file_size: 220608
 

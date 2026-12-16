@@ -296,7 +296,7 @@
 --     * Slot: inputRequests_id Description: A map of server-initiated requests that the client must fulfill.Keys are server-assigned identifiers; values are the request objects.
 -- # Class: McpInputResponse Description: One of `CreateMessageResult`, `ListRootsResult`, `ElicitResult`.
 --     * Slot: id
--- # Class: McpInputResponseRequestParams Description: Parameters a client request may carry: its responses to an input-required result's requests, and the state the server returned.
+-- # Class: McpInputResponseRequestParams Description: Parameters a `prompts/get`, `resources/read` or `tools/call` request may carry: its responses to an input-required result's requests, and the state the server returned.
 --     * Slot: id
 --     * Slot: requestState Description: State the server returned with an input-required result, sent back unchanged when the request is retried.
 --     * Slot: _meta_id Description: Extends {@link MetaObject} with additional request-specific fields. All key naming rules from `MetaObject` apply.
@@ -308,7 +308,7 @@
 --     * Slot: code Description: The error type that occurred.
 --     * Slot: message Description: A short description of the error. The message SHOULD be limited to a concise single sentence.
 --     * Slot: data_id Description: Additional information about the error. The value of this member is defined by the sender (e.g. detailed error information, nested errors etc.).
--- # Class: McpInvalidParamsError Description: A JSON-RPC error indicating that the method parameters are invalid or malformed.In MCP, this error is returned in various contexts when request parameters fail validation:- **Tools**: Unknown tool name or invalid tool arguments- **Prompts**: Unknown prompt name or missing required arguments- **Pagination**: Invalid or expired cursor values- **Logging**: Invalid log level- **Elicitation**: Server requests an elicitation mode not declared in client capabilities- **Sampling**: Missing tool result or tool results mixed with other content
+-- # Class: McpInvalidParamsError Description: A JSON-RPC error indicating that the method parameters are invalid or malformed.In MCP, this error is returned in various contexts when request parameters fail validation:- **Tools**: Unknown tool name, or a request that does not satisfy the `CallToolRequest` schema. Invalid tool arguments are instead reported as tool execution errors, with `isError` set to true- **Prompts**: Unknown prompt name or missing required arguments- **Pagination**: Invalid or expired cursor values- **Logging** (deprecated): Invalid log level- **Elicitation**: Server requests an elicitation mode not declared in client capabilities- **Sampling** (deprecated): Missing tool result or tool results mixed with other content
 --     * Slot: id
 --     * Slot: code Description: The error type that occurred.
 --     * Slot: message Description: A short description of the error. The message SHOULD be limited to a concise single sentence.
@@ -514,7 +514,7 @@
 --     * Slot: code Description: The error type that occurred.
 --     * Slot: message Description: A short description of the error. The message SHOULD be limited to a concise single sentence.
 --     * Slot: data_id Description: Additional information about the error. The value of this member is defined by the sender (e.g. detailed error information, nested errors etc.).
--- # Class: McpPrimitiveSchemaDefinition Description: Restricted schema definitions that only allow primitive typeswithout nested objects or arrays.
+-- # Class: McpPrimitiveSchemaDefinition Description: Restricted schema definitions for strings, numbers, booleans, and enums,without nested objects. The only arrays allowed are multi-select enums.
 --     * Slot: id
 -- # Class: McpProgressNotification Description: An out-of-band notification used to inform the receiver of a progress update for a long-running request.
 --     * Slot: id
@@ -796,7 +796,7 @@
 --     * Slot: McpListToolsResult_id Description: Autocreated FK slot
 --     * Slot: _meta_id Description: Represents the contents of a `_meta` field, which clients and servers use to attach additional metadata to their interactions.Certain key names are reserved by MCP for protocol-level metadata; implementations MUST NOT make assumptions about values at these keys. Additionally, specific schema definitions may reserve particular names for purpose-specific metadata, as declared in those definitions.Valid keys have two segments:**Prefix:**- Optional — if specified, MUST be a series of _labels_ separated by dots (`.`), followed by a slash (`/`).- Labels MUST start with a letter and end with a letter or digit. Interior characters may be letters, digits, or hyphens (`-`).- Implementations SHOULD use reverse DNS notation (e.g., `com.example/` rather than `example.com/`).- Any prefix where the second label is `modelcontextprotocol` or `mcp` is **reserved** for MCP use. For example: `io.modelcontextprotocol/`, `dev.mcp/`, `org.modelcontextprotocol.api/`, and `com.mcp.tools/` are all reserved. However, `com.example.mcp/` is NOT reserved, as the second label is `example`.**Name:**- Unless empty, MUST start and end with an alphanumeric character (`[a-z0-9A-Z]`).- Interior characters may be alphanumeric, hyphens (`-`), underscores (`_`), or dots (`.`).
 --     * Slot: annotations_id Description: Optional additional tool information.Display name precedence order is: `title`, `annotations.title`, then `name`.
---     * Slot: inputSchema_id Description: A JSON Schema object defining the expected parameters for the tool.Tool arguments are always JSON objects, so `type: "object"` is required at the root.Beyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — includingcomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any otherstandard validation or annotation keywords.Property schemas may carry an `x-mcp-header` annotation to mirror theargument value into an HTTP header on the Streamable HTTP transport. Seethe Streamable HTTP transport specification for the validity andextraction rules.Defaults to JSON Schema 2020-12 when no explicit `$schema` is provided.
+--     * Slot: inputSchema_id Description: A JSON Schema object defining the expected parameters for the tool.Tool arguments are always JSON objects, so `type: "object"` is required at the root.Beyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — includingcomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any otherstandard validation or annotation keywords.When using composition keywords, declare `properties` at the schema root and keep thebranches to presence assertions such as `required`. A subschema that fails on a typeerror is indistinguishable from one that does not apply, so type constraints placedinside `oneOf` branches are not enforced for whichever branch does not match.Property schemas may carry an `x-mcp-header` annotation to mirror theargument value into an HTTP header on the Streamable HTTP transport. Seethe Streamable HTTP transport specification for the validity andextraction rules.Defaults to JSON Schema 2020-12 when no explicit `$schema` is provided.
 --     * Slot: outputSchema_id Description: An optional JSON Schema object defining the structure of the tool's output returned inthe structuredContent field of a {@link CallToolResult}. This can be any valid JSON Schema 2020-12.Defaults to JSON Schema 2020-12 when no explicit `$schema` is provided.
 -- # Class: McpToolAnnotations Description: Additional properties describing a {@link Tool} to clients.NOTE: all properties in `ToolAnnotations` are **hints**.They are not guaranteed to provide a faithful description oftool behavior (including descriptive properties like `title`).Clients should never make tool use decisions based on `ToolAnnotations`received from untrusted servers.
 --     * Slot: id
@@ -808,7 +808,7 @@
 -- # Class: McpToolChoice Description: Controls tool selection behavior for sampling requests.
 --     * Slot: id
 --     * Slot: mode Description: Controls the tool use ability of the model:- `"auto"`: Model decides whether to use tools (default)- `"required"`: Model MUST use at least one tool before completing- `"none"`: Model MUST NOT use any tools
--- # Class: McpToolInputSchema Description: A JSON Schema object defining the expected parameters for the tool.Tool arguments are always JSON objects, so `type: "object"` is required at the root.Beyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — includingcomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any otherstandard validation or annotation keywords.Property schemas may carry an `x-mcp-header` annotation to mirror theargument value into an HTTP header on the Streamable HTTP transport. Seethe Streamable HTTP transport specification for the validity andextraction rules.Defaults to JSON Schema 2020-12 when no explicit `$schema` is provided.
+-- # Class: McpToolInputSchema Description: A JSON Schema object defining the expected parameters for the tool.Tool arguments are always JSON objects, so `type: "object"` is required at the root.Beyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — includingcomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any otherstandard validation or annotation keywords.When using composition keywords, declare `properties` at the schema root and keep thebranches to presence assertions such as `required`. A subschema that fails on a typeerror is indistinguishable from one that does not apply, so type constraints placedinside `oneOf` branches are not enforced for whichever branch does not match.Property schemas may carry an `x-mcp-header` annotation to mirror theargument value into an HTTP header on the Streamable HTTP transport. Seethe Streamable HTTP transport specification for the validity andextraction rules.Defaults to JSON Schema 2020-12 when no explicit `$schema` is provided.
 --     * Slot: id
 --     * Slot: type Description: The kind of object, always `object`.
 --     * Slot: schema_dialect Description: The JSON Schema dialect the schema is written in.
@@ -1852,8 +1852,8 @@ CREATE TABLE "McpAnnotations_audience" (
 	PRIMARY KEY ("McpAnnotations_id", audience),
 	FOREIGN KEY("McpAnnotations_id") REFERENCES "McpAnnotations" (id)
 );
-CREATE INDEX "ix_McpAnnotations_audience_audience" ON "McpAnnotations_audience" (audience);
 CREATE INDEX "ix_McpAnnotations_audience_McpAnnotations_id" ON "McpAnnotations_audience" ("McpAnnotations_id");
+CREATE INDEX "ix_McpAnnotations_audience_audience" ON "McpAnnotations_audience" (audience);
 
 CREATE TABLE "McpCompleteResultCompletion_values" (
 	"McpCompleteResultCompletion_id" INTEGER,
@@ -2491,8 +2491,8 @@ CREATE TABLE "McpDiscoverResult_supportedVersions" (
 	PRIMARY KEY ("McpDiscoverResult_id", "supportedVersions"),
 	FOREIGN KEY("McpDiscoverResult_id") REFERENCES "McpDiscoverResult" (id)
 );
-CREATE INDEX "ix_McpDiscoverResult_supportedVersions_McpDiscoverResult_id" ON "McpDiscoverResult_supportedVersions" ("McpDiscoverResult_id");
 CREATE INDEX "ix_McpDiscoverResult_supportedVersions_supportedVersions" ON "McpDiscoverResult_supportedVersions" ("supportedVersions");
+CREATE INDEX "ix_McpDiscoverResult_supportedVersions_McpDiscoverResult_id" ON "McpDiscoverResult_supportedVersions" ("McpDiscoverResult_id");
 
 CREATE TABLE "McpReadResourceResult_contents" (
 	"McpReadResourceResult_id" INTEGER,

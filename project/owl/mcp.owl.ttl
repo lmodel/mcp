@@ -10,7 +10,7 @@
 xsd:base64Binary a rdfs:Datatype ;
 	owl:equivalentClass xsd:string .
 <https://w3id.org/lmodel/mcp.owl.ttl> dcterms:license "Apache-2.0" ;
-	dcterms:source <https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2026-07-28/schema/2026-07-28> ;
+	dcterms:source <https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2bbace557bbf2cb5d03d6f9b48905415cd7607b0/schema/2026-07-28> ;
 	dcterms:title "Model Context Protocol (MCP) 2026-07-28" ;
 	pav:version "2026-07-28" ;
 	a owl:Ontology ;
@@ -445,7 +445,7 @@ mcp:McpInputResponse a owl:Class ;
 mcp:McpInputResponseRequestParams a owl:Class ;
 	rdfs:label "McpInputResponseRequestParams" ;
 	rdfs:subClassOf mcp:McpRequestParams , _:c14n1002 , _:c14n1080 , _:c14n1265 , _:c14n1523 , _:c14n307 , _:c14n422 , _:c14n718 , _:c14n719 , _:c14n866 ;
-	skos:definition "Parameters a client request may carry: its responses to an input-required result's requests, and the state the server returned." ;
+	skos:definition "Parameters a `prompts/get`, `resources/read` or `tools/call` request may carry: its responses to an input-required result's requests, and the state the server returned." ;
 	skos:exactMatch <https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2026-07-28/schema/2026-07-28/schema.json#/$defs/InputResponseRequestParams> ;
 	skos:inScheme <https://w3id.org/lmodel/mcp> .
 mcp:McpInputResponses a owl:Class ;
@@ -462,7 +462,7 @@ mcp:McpInternalError a owl:Class ;
 mcp:McpInvalidParamsError a owl:Class ;
 	rdfs:label "McpInvalidParamsError" ;
 	rdfs:subClassOf mcp:McpError , _:c14n107 , _:c14n1354 , _:c14n1374 , _:c14n1481 , _:c14n1558 , _:c14n291 , _:c14n603 , _:c14n673 , _:c14n876 ;
-	skos:definition "A JSON-RPC error indicating that the method parameters are invalid or malformed.\n\nIn MCP, this error is returned in various contexts when request parameters fail validation:\n\n- **Tools**: Unknown tool name or invalid tool arguments\n- **Prompts**: Unknown prompt name or missing required arguments\n- **Pagination**: Invalid or expired cursor values\n- **Logging**: Invalid log level\n- **Elicitation**: Server requests an elicitation mode not declared in client capabilities\n- **Sampling**: Missing tool result or tool results mixed with other content" ;
+	skos:definition "A JSON-RPC error indicating that the method parameters are invalid or malformed.\n\nIn MCP, this error is returned in various contexts when request parameters fail validation:\n\n- **Tools**: Unknown tool name, or a request that does not satisfy the `CallToolRequest` schema. Invalid tool arguments are instead reported as tool execution errors, with `isError` set to true\n- **Prompts**: Unknown prompt name or missing required arguments\n- **Pagination**: Invalid or expired cursor values\n- **Logging** (deprecated): Invalid log level\n- **Elicitation**: Server requests an elicitation mode not declared in client capabilities\n- **Sampling** (deprecated): Missing tool result or tool results mixed with other content" ;
 	skos:exactMatch <https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2026-07-28/schema/2026-07-28/schema.json#/$defs/InvalidParamsError> ;
 	skos:inScheme <https://w3id.org/lmodel/mcp> .
 mcp:McpInvalidRequestError a owl:Class ;
@@ -764,7 +764,7 @@ mcp:McpParseError a owl:Class ;
 	skos:inScheme <https://w3id.org/lmodel/mcp> .
 mcp:McpPrimitiveSchemaDefinition a owl:Class ;
 	rdfs:label "McpPrimitiveSchemaDefinition" ;
-	skos:definition "Restricted schema definitions that only allow primitive types\nwithout nested objects or arrays." ;
+	skos:definition "Restricted schema definitions for strings, numbers, booleans, and enums,\nwithout nested objects. The only arrays allowed are multi-select enums." ;
 	skos:exactMatch <https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2026-07-28/schema/2026-07-28/schema.json#/$defs/PrimitiveSchemaDefinition> ;
 	skos:inScheme <https://w3id.org/lmodel/mcp> .
 mcp:McpProgressNotification a owl:Class ;
@@ -1154,7 +1154,7 @@ mcp:McpToolChoiceMode a owl:Class ;
 mcp:McpToolInputSchema a owl:Class ;
 	rdfs:label "McpToolInputSchema" ;
 	rdfs:subClassOf _:c14n1005 , _:c14n1104 , _:c14n354 , _:c14n459 , _:c14n695 , _:c14n854 ;
-	skos:definition "A JSON Schema object defining the expected parameters for the tool.\n\nTool arguments are always JSON objects, so `type: \"object\"` is required at the root.\nBeyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — including\ncomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords\n(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any other\nstandard validation or annotation keywords.\n\nProperty schemas may carry an `x-mcp-header` annotation to mirror the\nargument value into an HTTP header on the Streamable HTTP transport. See\nthe Streamable HTTP transport specification for the validity and\nextraction rules.\n\nDefaults to JSON Schema 2020-12 when no explicit `$schema` is provided." ;
+	skos:definition "A JSON Schema object defining the expected parameters for the tool.\n\nTool arguments are always JSON objects, so `type: \"object\"` is required at the root.\nBeyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — including\ncomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords\n(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any other\nstandard validation or annotation keywords.\n\nWhen using composition keywords, declare `properties` at the schema root and keep the\nbranches to presence assertions such as `required`. A subschema that fails on a type\nerror is indistinguishable from one that does not apply, so type constraints placed\ninside `oneOf` branches are not enforced for whichever branch does not match.\n\nProperty schemas may carry an `x-mcp-header` annotation to mirror the\nargument value into an HTTP header on the Streamable HTTP transport. See\nthe Streamable HTTP transport specification for the validity and\nextraction rules.\n\nDefaults to JSON Schema 2020-12 when no explicit `$schema` is provided." ;
 	skos:exactMatch <https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/2026-07-28/schema/2026-07-28/schema.json#/$defs/Tool/properties/inputSchema> ;
 	skos:inScheme <https://w3id.org/lmodel/mcp> .
 mcp:McpToolListChangedNotification a owl:Class ;
@@ -1343,7 +1343,7 @@ mcp:input_requests a owl:ObjectProperty ;
 mcp:input_responses a owl:ObjectProperty .
 mcp:input_schema a owl:ObjectProperty ;
 	rdfs:label "input_schema" ;
-	skos:definition "A JSON Schema object defining the expected parameters for the tool.\n\nTool arguments are always JSON objects, so `type: \"object\"` is required at the root.\nBeyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — including\ncomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords\n(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any other\nstandard validation or annotation keywords.\n\nProperty schemas may carry an `x-mcp-header` annotation to mirror the\nargument value into an HTTP header on the Streamable HTTP transport. See\nthe Streamable HTTP transport specification for the validity and\nextraction rules.\n\nDefaults to JSON Schema 2020-12 when no explicit `$schema` is provided." ;
+	skos:definition "A JSON Schema object defining the expected parameters for the tool.\n\nTool arguments are always JSON objects, so `type: \"object\"` is required at the root.\nBeyond that, any JSON Schema 2020-12 keyword may appear alongside `type` — including\ncomposition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords\n(`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any other\nstandard validation or annotation keywords.\n\nWhen using composition keywords, declare `properties` at the schema root and keep the\nbranches to presence assertions such as `required`. A subschema that fails on a type\nerror is indistinguishable from one that does not apply, so type constraints placed\ninside `oneOf` branches are not enforced for whichever branch does not match.\n\nProperty schemas may carry an `x-mcp-header` annotation to mirror the\nargument value into an HTTP header on the Streamable HTTP transport. See\nthe Streamable HTTP transport specification for the validity and\nextraction rules.\n\nDefaults to JSON Schema 2020-12 when no explicit `$schema` is provided." ;
 	skos:inScheme <https://w3id.org/lmodel/mcp> ;
 	skos:prefLabel "inputSchema" .
 mcp:instructions a owl:DatatypeProperty ;

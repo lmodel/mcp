@@ -1162,12 +1162,13 @@ class McpInvalidParamsError(McpError):
 
     In MCP, this error is returned in various contexts when request parameters fail validation:
 
-    - **Tools**: Unknown tool name or invalid tool arguments
+    - **Tools**: Unknown tool name, or a request that does not satisfy the `CallToolRequest` schema. Invalid tool
+    arguments are instead reported as tool execution errors, with `isError` set to true
     - **Prompts**: Unknown prompt name or missing required arguments
     - **Pagination**: Invalid or expired cursor values
-    - **Logging**: Invalid log level
+    - **Logging** (deprecated): Invalid log level
     - **Elicitation**: Server requests an elicitation mode not declared in client capabilities
-    - **Sampling**: Missing tool result or tool results mixed with other content
+    - **Sampling** (deprecated): Missing tool result or tool results mixed with other content
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -2505,8 +2506,8 @@ class McpParseError(McpError):
 
 class McpPrimitiveSchemaDefinition(YAMLRoot):
     """
-    Restricted schema definitions that only allow primitive types
-    without nested objects or arrays.
+    Restricted schema definitions for strings, numbers, booleans, and enums,
+    without nested objects. The only arrays allowed are multi-select enums.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -3516,8 +3517,8 @@ class McpCompleteRequestParams(McpRequestParams):
 @dataclass(repr=False)
 class McpInputResponseRequestParams(McpRequestParams):
     """
-    Parameters a client request may carry: its responses to an input-required result's requests, and the state the
-    server returned.
+    Parameters a `prompts/get`, `resources/read` or `tools/call` request may carry: its responses to an input-required
+    result's requests, and the state the server returned.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -5715,6 +5716,11 @@ class McpToolInputSchema(YAMLRoot):
     composition keywords (`oneOf`, `anyOf`, `allOf`, `not`), conditional keywords
     (`if`/`then`/`else`), reference keywords (`$ref`, `$defs`, `$anchor`), and any other
     standard validation or annotation keywords.
+
+    When using composition keywords, declare `properties` at the schema root and keep the
+    branches to presence assertions such as `required`. A subschema that fails on a type
+    error is indistinguishable from one that does not apply, so type constraints placed
+    inside `oneOf` branches are not enforced for whichever branch does not match.
 
     Property schemas may carry an `x-mcp-header` annotation to mirror the
     argument value into an HTTP header on the Streamable HTTP transport. See

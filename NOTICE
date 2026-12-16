@@ -31,8 +31,9 @@ matched by git object hash in scripts/upstream_pins.tsv:
   says:
     schema/2026-07-28/schema.json
     schema/2026-07-28/schema.ts
-    schema/2026-07-28/examples/ (129 files)
-    at the tag 2026-07-28, commit 5f5440b.
+    schema/2026-07-28/examples/ (131 files)
+    as the default branch holds them at commit 2bbace5: those of
+    the tag 2026-07-28, commit 5f5440b, with MCP's corrections since.
 
   LICENSE, the MCP project's statement of its licensing and the texts of
   the Apache License 2.0, the MIT License and CC BY 4.0, as that repository

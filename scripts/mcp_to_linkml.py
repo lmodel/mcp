@@ -45,6 +45,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "2026-07-28"
+# The commit of MCP's default branch that upstream/ is copied from, which
+# scripts/check_upstream_release.py pins too. The mappings name the version's tag, which
+# holds the same definitions.
+COMMIT = "2bbace557bbf2cb5d03d6f9b48905415cd7607b0"
 UPSTREAM = ROOT / "upstream" / "modelcontextprotocol" / "schema" / VERSION
 OUTPUT = ROOT / "src" / "mcp" / "schema" / "mcp.yaml"
 PREFIX = "Mcp"
@@ -144,8 +148,9 @@ CLASS_DESCRIPTIONS = {
     "BooleanSchema": "A field of an elicitation form that takes true or false.",
     "Error": "The error a JSON-RPC error response carries: a code, a message and any data.",
     "InputResponseRequestParams": (
-        "Parameters a client request may carry: its responses to an input-required "
-        "result's requests, and the state the server returned."
+        "Parameters a `prompts/get`, `resources/read` or `tools/call` request may carry: "
+        "its responses to an input-required result's requests, and the state the server "
+        "returned."
     ),
     "JSONObject": "A JSON object, whose values are JSON values.",
     "JSONValue": "Any JSON value: a string, a number, a boolean, null, an object or an array.",
@@ -885,7 +890,7 @@ def header() -> dict:
         "version": VERSION,
         "source": (
             "https://github.com/modelcontextprotocol/modelcontextprotocol/tree/"
-            f"{VERSION}/schema/{VERSION}"
+            f"{COMMIT}/schema/{VERSION}"
         ),
         "see_also": [
             "https://lmodel.github.io/mcp",

@@ -5,14 +5,16 @@
 # ///
 """Check the Model Context Protocol's repository against the version the schema models.
 
-The schema models MCP 2026-07-28, the schema folder of that name at the tag 2026-07-28.
-upstream/ holds the folder's schema.json, schema.ts and examples, and the repository's
-LICENSE, unchanged; the folder's schema.mdx is known by its hash. Any of these, which no
-change here can cause, makes the script exit 1:
+The schema models MCP 2026-07-28, the schema folder of that name as MCP's default branch
+holds it at the pinned commit: the folder of the tag 2026-07-28, with the corrections MCP
+has made to that version since. upstream/ holds the folder's schema.json, schema.ts and
+examples, and the repository's LICENSE, unchanged; the folder's schema.mdx is known by its
+hash. Any of these, which no change here can cause, makes the script exit 1:
 
 - a new tag, or a new version folder under schema/;
-- the pinned tag moving, or a file of the folder changed, deleted or added, at the tag or
-  on the default branch, beyond the edits the branch held when the pins were read;
+- the version's tag moving;
+- a file of the folder changed, deleted or added, at the pinned commit or on the default
+  branch since;
 - a change to the licence on the default branch.
 
 It also exits 1 when a check cannot finish. It lists the repository's trees through
@@ -51,26 +53,22 @@ SPEC = "modelcontextprotocol"
 BRANCH = "main"
 
 # What the schema models. tests/test_upstream.py checks that the schema header and these
-# pins agree. Move them together, with upstream/ and scripts/upstream_pins.tsv, for another version.
+# pins agree. Move them together, with upstream/ and scripts/upstream_pins.tsv, for another
+# version or a further correction.
 VERSION = "2026-07-28"
 TAG = "2026-07-28"
-COMMIT = "5f5440bb26a62e2cf3440b92da5a667efa03b267"
+# The commit the tag names: the version as MCP released it.
+TAG_COMMIT = "5f5440bb26a62e2cf3440b92da5a667efa03b267"
+# The commit of the default branch that upstream/ is copied from. MCP corrects a released
+# version's folder on its default branch, with the same edit to the draft, and tags nothing:
+# by commit 2bbace5 (#3586) it had reworded three descriptions and some comments, fixed one
+# example and added two.
+COMMIT = "2bbace557bbf2cb5d03d6f9b48905415cd7607b0"
 FOLDER = f"schema/{VERSION}"
 
-# Pinned files the default branch had already edited when the pins were read, with the hash
-# each has there, so only a further edit stands out. Commit 38353251 (#3185) reworded the
-# Tool's inputSchema description, changed one example and named two examples in schema.ts.
-EDITED_ON_BRANCH = {
-    f"{FOLDER}/examples/Tool/tool-with-composition-input-schema.json": (
-        "aaaf501f4ed3febbd3ec904c70d4a300b5d05624"
-    ),
-    f"{FOLDER}/schema.json": "0b9ba317f95c3bc4b44724d65790f7aaaf557dbb",
-    f"{FOLDER}/schema.ts": "0abde3c55dd07ee038c8614ce74f116150ff1c8c",
-}
-
-# The one file of the version folder that upstream/ leaves out, with its hash at the tag
-# and on the default branch: schema.mdx, the outline of MCP's schema reference page, a
-# heading per @category and no definition. A change to it is reported as for a pinned file.
+# The one file of the version folder that upstream/ leaves out, with its hash at the pinned
+# commit: schema.mdx, the outline of MCP's schema reference page, a heading per @category
+# and no definition. A change to it is reported as for a pinned file.
 NOT_COPIED = {
     f"{FOLDER}/schema.mdx": "023e8b9e758e9db4cd0f876e2ead8540b6652449",
 }
@@ -245,29 +243,34 @@ def check_versions() -> tuple[list[str], bool]:
 
 
 def check_version() -> tuple[list[str], bool]:
-    """Report whether the version's tag still names the pinned commit and files, and whether
-    the default branch edited a pinned file beyond the edits already known."""
+    """Report whether the version's tag still names its commit, and whether the pinned commit
+    and the default branch hold the pinned files and no others."""
     commit = _tag_commit(SPEC, TAG)
     lines = []
-    if commit != COMMIT:
+    if commit != TAG_COMMIT:
         lines.append(
-            f"- **The tag {TAG} moved to {_code(commit)}.** Find out why a published "
-            "version moved before trusting the copy in upstream/."
+            f"- **The tag {TAG} moved to {_code(commit)}.** Find out why a released "
+            "version moved."
         )
     expected = {
         path: sha
         for path, sha in _pins_of(SPEC).items()
         if path.startswith(f"{FOLDER}/")
     }
-    at_tag = expected | NOT_COPIED
-    lines += _compare(_blobs(SPEC, commit, FOLDER), at_tag, f"at {TAG}")
-    on_branch = at_tag | EDITED_ON_BRANCH
-    lines += _compare(_blobs(SPEC, BRANCH, FOLDER), on_branch, f"on {BRANCH}")
+    pinned = expected | NOT_COPIED
+    lines += _compare(_blobs(SPEC, COMMIT, FOLDER), pinned, f"at {COMMIT[:7]}")
+    on_branch = _compare(_blobs(SPEC, BRANCH, FOLDER), pinned, f"on {BRANCH}")
+    if on_branch:
+        lines += on_branch + [
+            f"- Read the commits that changed the folder since {COMMIT[:7]}. To follow a "
+            "correction, move `COMMIT` here and in the converter, with upstream/ and the "
+            "pins."
+        ]
     if lines:
         return lines, True
     return [
-        f"- MCP {VERSION}'s {len(expected)} pinned files are unchanged, and {BRANCH} holds "
-        f"only the {len(EDITED_ON_BRANCH)} known edits."
+        f"- MCP {VERSION}'s {len(expected)} pinned files are unchanged at {COMMIT[:7]} and "
+        f"on {BRANCH}."
     ], False
 
 
@@ -296,7 +299,10 @@ def main(argv: list[str] | None = None) -> int:
         "--report", type=Path, help="Also write the Markdown report to this file"
     )
     args = parser.parse_args(argv)
-    lines = [f"- Pinned version: MCP {VERSION} at the tag {TAG}."]
+    lines = [
+        f"- Pinned version: MCP {VERSION} at commit {COMMIT[:7]} of {BRANCH}, the tag {TAG} "
+        "with MCP's corrections since."
+    ]
     attention = False
     for label, check in CHECKS:
         try:

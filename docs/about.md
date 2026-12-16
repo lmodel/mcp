@@ -2,9 +2,9 @@
 
 ## One version
 
-The schema models MCP 2026-07-28, the `schema/2026-07-28/` folder at the tag `2026-07-28` of [modelcontextprotocol](https://github.com/modelcontextprotocol/modelcontextprotocol). `upstream/` holds that folder's `schema.json`, `schema.ts` and 129 examples, and the repository's licence, pinned by git object hash. It leaves out the folder's `schema.mdx`, the outline of MCP's reference page.
+The schema models MCP 2026-07-28, the `schema/2026-07-28/` folder of [modelcontextprotocol](https://github.com/modelcontextprotocol/modelcontextprotocol) as its default branch holds it at commit `2bbace5`. That is the folder of the tag `2026-07-28` with the corrections MCP has made to it since, each made to the draft too: reworded descriptions and comments, one example fixed and two added. `upstream/` holds that folder's `schema.json`, `schema.ts` and 131 examples, and the repository's licence, pinned by git object hash. It leaves out the folder's `schema.mdx`, the outline of MCP's reference page.
 
-The upstream watch reports a new tag or version folder, a file added to the pinned folder, a change to `schema.mdx`, and an edit to a pinned file on MCP's default branch beyond the three edits it knows. By 2026-11-07, the branch had edited `schema.json` (a description), `schema.ts` and one example.
+The upstream watch reports a new tag or version folder, the tag moving, and a file of the folder added, edited or deleted on MCP's default branch since that commit, `schema.mdx` included.
 
 Before this release, the schema was written by hand against an MCP draft. MCP 2026-07-28 drops initialization, tasks and several requests that draft had, and adds discovery, subscriptions and input-required results. So a script now writes the schema: moving to the next version takes one run of the converter.
 
@@ -44,7 +44,7 @@ MCP's description of `InputRequiredResult` says "At least one of `inputRequests`
 `tests/test_parity.py` compares `meta/schema.json` with MCP's `schema.json` in three tiers:
 
 1. **Addresses.** `meta/schema.json` holds every definition MCP publishes except `JSONArray`, which no definition uses and LinkML cannot state.
-2. **Verdicts.** Both files give the same verdict on MCP's 129 examples, the examples under `tests/data/problem/`, a smallest instance of each definition and about 12,000 mutations of them, except the differences `parity/probes.yaml` lists. For this tier, the tests compare the generated file with a copy of MCP's file that has the rule above added.
+2. **Verdicts.** Both files give the same verdict on MCP's 131 examples, the examples under `tests/data/problem/`, a smallest instance of each definition and about 12,000 mutations of them, except the differences `parity/probes.yaml` lists. For this tier, the tests compare the generated file with a copy of MCP's file that has the rule above added.
 3. **Shapes.** After both files are normalised, nine definitions differ. `parity/structural.yaml` lists each with its reason.
 
 `parity/probes.yaml` lists each difference in what the two files accept.

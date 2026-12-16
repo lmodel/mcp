@@ -24,8 +24,8 @@ def watch():
     return module
 
 
-def _files(watch, ref):
-    """The pinned version's folder at a ref, by path inside the folder."""
+def _files(watch):
+    """The pinned version's folder, by path inside the folder."""
     prefix = f"{watch.SPEC}/{watch.FOLDER}/"
     files = {
         path.removeprefix(prefix): sha
@@ -35,19 +35,16 @@ def _files(watch, ref):
     files |= {
         p.removeprefix(f"{watch.FOLDER}/"): s for p, s in watch.NOT_COPIED.items()
     }
-    if ref == watch.BRANCH:
-        folder = f"{watch.FOLDER}/"
-        files |= {p.removeprefix(folder): s for p, s in watch.EDITED_ON_BRANCH.items()}
     return {"tree": [{"path": p, "type": "blob", "sha": s} for p, s in files.items()]}
 
 
 def _answers(watch):
-    """The answers of an unchanged upstream, at the tag's commit and on the branch."""
+    """The answers of an unchanged upstream, at the pinned commit and on the branch."""
     spec, licence = watch.SPEC, watch.pins()[f"{watch.SPEC}/LICENSE"]
     answers = {
         f"/{spec}/tags?per_page=100&page=1": [{"name": t} for t in watch.KNOWN_TAGS],
         f"/{spec}/git/ref/tags/{watch.TAG}": {
-            "object": {"type": "commit", "sha": watch.COMMIT}
+            "object": {"type": "commit", "sha": watch.TAG_COMMIT}
         },
     }
     for ref in (watch.COMMIT, watch.BRANCH):
@@ -63,9 +60,7 @@ def _answers(watch):
                 for f in (*watch.KNOWN_FOLDERS, "draft")
             ]
         }
-        answers[f"/{spec}/git/trees/{watch.VERSION}-{ref}?recursive=1"] = _files(
-            watch, ref
-        )
+        answers[f"/{spec}/git/trees/{watch.VERSION}-{ref}?recursive=1"] = _files(watch)
     return answers
 
 
@@ -85,7 +80,7 @@ def test_an_unchanged_upstream_reports_nothing(watch, capsys):
     code, report = _run(watch, _answers(watch), capsys)
     assert code == 0, report
     assert "**" not in report
-    assert "only the 3 known edits" in report
+    assert f"unchanged at {watch.COMMIT[:7]} and on {watch.BRANCH}" in report
 
 
 def test_a_new_tag_is_reported_and_quoted(watch, capsys):
@@ -121,8 +116,6 @@ def test_a_moved_tag_is_reported(watch, capsys):
     answers[f"/{watch.SPEC}/git/ref/tags/{watch.TAG}"] = {
         "object": {"type": "commit", "sha": moved}
     }
-    for key in [k for k in answers if watch.COMMIT in k]:
-        answers[key.replace(watch.COMMIT, moved)] = answers[key]
     code, report = _run(watch, answers, capsys)
     assert code == 1
     assert f"moved to `{moved}`" in report
@@ -137,7 +130,7 @@ def test_an_annotated_tag_is_followed(watch, capsys):
         "object": {"type": "tag", "sha": annotated}
     }
     answers[f"/{watch.SPEC}/git/tags/{annotated}"] = {
-        "object": {"type": "commit", "sha": watch.COMMIT}
+        "object": {"type": "commit", "sha": watch.TAG_COMMIT}
     }
     code, report = _run(watch, answers, capsys)
     assert code == 0, report
@@ -155,6 +148,7 @@ def test_a_further_edit_on_the_branch_is_reported_by_path(watch, capsys):
     assert code == 1
     assert f"1 pinned files changed on {watch.BRANCH}" in report
     assert f"`{watch.FOLDER}/schema.json`" in report
+    assert "To follow a correction" in report
 
 
 def test_a_file_added_on_the_branch_is_reported_by_path(watch, capsys):
@@ -181,13 +175,13 @@ def test_a_change_to_the_file_not_copied_is_reported(watch, capsys):
     assert f"`{watch.FOLDER}/schema.mdx`" in report
 
 
-def test_a_file_gone_at_the_tag_is_reported_by_path(watch, capsys):
+def test_a_file_gone_at_the_pinned_commit_is_reported_by_path(watch, capsys):
     answers = _answers(watch)
     key = f"/{watch.SPEC}/git/trees/{watch.VERSION}-{watch.COMMIT}?recursive=1"
     answers[key]["tree"] = [e for e in answers[key]["tree"] if e["path"] != "schema.ts"]
     code, report = _run(watch, answers, capsys)
     assert code == 1
-    assert f"1 pinned files gone at {watch.TAG}" in report
+    assert f"1 pinned files gone at {watch.COMMIT[:7]}" in report
 
 
 def test_a_changed_licence_is_reported(watch, capsys):

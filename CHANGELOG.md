@@ -14,7 +14,7 @@ The `v0.0.0` tag is a baseline, not a release: it marks where versioning starts 
 
 - **The schema follows MCP's corrections to 2026-07-28 up to commit [`2bbace5`](https://github.com/modelcontextprotocol/modelcontextprotocol/tree/2bbace557bbf2cb5d03d6f9b48905415cd7607b0/schema/2026-07-28) of its default branch**, which reword three descriptions, fix one example and add two.
 - **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.73.0](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.71.0...v0.73.0), which mends the failing daily sync and brings the new website style.**
-- **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.78.0](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.73.0...v0.78.0).**
+- **The sidecar copies and the skills pin are at Knowledge Trust Ladder [v0.79.0](https://github.com/noelmcloughlin/knowledge-trust-ladder/compare/v0.73.0...v0.79.0).**
 
 ## [0.2.4] - 2026-11-30
 

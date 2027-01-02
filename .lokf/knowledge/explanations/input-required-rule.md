@@ -15,6 +15,9 @@ generated:
   by: process:ktl-librarian
   at: "2026-11-07T03:33:30Z"
 status: draft
+verified:
+  - by: process:ktl-librarian
+    at: "2027-01-02T12:22:30Z"
 ---
 
 # The rule the schema adds to MCP's file

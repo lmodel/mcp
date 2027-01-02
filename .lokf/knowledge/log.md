@@ -1,5 +1,14 @@
 # Change Log
 
+## 2027-01-02
+
+* **Changed**: the upstream copy now follows MCP's corrections to the tag since, at commit `2bbace5`, and holds 134 pinned files, 131 of them examples; `NOTICE` and `tests/test_upstream.py` say so.
+* **Changed**: the schema's header now names the default-branch commit `2bbace5`, not the tag's own commit, as its source; `src/mcp/schema/mcp.yaml` says so.
+* **Changed**: the slot `meta` aliases MCP's `_meta`, as `docs/about.md` now says.
+* **Changed**: tier 2 now compares verdicts over MCP's 131 examples, not 129; `docs/about.md` says so.
+* **Changed**: the watch now pins MCP at commit `2bbace5`, the default branch's holding of the tag with corrections since; `scripts/check_upstream_release.py` says so.
+* **Changed**: a `plan` job now previews every pull request into `main` and blocks one that would release with no baseline tag, changelog entry or releasing title; `.github/workflows/semantic-release.yml` says so.
+
 ## 2026-11-15
 
 * **Changed**: sources and text follow the move of `.github/release` to `.release`.

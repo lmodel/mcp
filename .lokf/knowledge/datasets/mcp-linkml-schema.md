@@ -11,13 +11,13 @@ references:
   - https://w3id.org/lmodel/mcp/knowledge/services/converter
 generated:
   by: process:ktl-librarian
-  at: "2026-11-07T10:22:05Z"
+  at: "2027-01-02T12:22:30Z"
 status: draft
 ---
 
 # The mcp LinkML schema
 
-The schema is one file, `src/mcp/schema/mcp.yaml`, written by the converter and never by hand. Its header names version `2026-07-28` and the schema folder at that tag as its source.
+The schema is one file, `src/mcp/schema/mcp.yaml`, written by the converter and never by hand. Its header names version `2026-07-28` and the schema folder at commit `2bbace5`, the default branch's holding of the tag with MCP's corrections since, as its source.
 
 Each class and enum, and each type but the format types `McpBase64` and `McpUriTemplate`, maps exactly to the place in MCP's `schema.json` it renders, such as `mcp_schema:Tool`. Where MCP describes an element, the schema carries MCP's words unchanged.
 

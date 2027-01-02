@@ -1,6 +1,6 @@
 # Datasets
 
-* [The copy of the upstream](upstream-copy.md) - `upstream/`: MCP 2026-07-28's schema.json, schema.ts, 129 examples and the repository's LICENSE, unchanged and pinned by git object hash in `scripts/upstream_pins.tsv`.
+* [The copy of the upstream](upstream-copy.md) - `upstream/`: MCP 2026-07-28's schema.json, schema.ts, 131 examples and the repository's LICENSE, unchanged and pinned by git object hash in `scripts/upstream_pins.tsv`.
 * [The mcp LinkML schema](mcp-linkml-schema.md) - `src/mcp/schema/mcp.yaml`, the LinkML schema of MCP 2026-07-28 that the converter writes: classes with the Mcp prefix, unions, enums, types and a subset per schema.ts category.
 * [MCP's schema.json, written from the schema](meta-schema-json.md) - `meta/schema.json`: MCP's schema.json written again from the LinkML schema, with MCP's definition names and keys, which the parity tests hold to MCP's own file.
 * [The parity allowances](parity-allowances.md) - `parity/probes.yaml` and `parity/structural.yaml`: the differences from MCP's schema.json the tests allow, each with its reason: the gap, the wider JSON value, the narrower rule and MCP's example its own words reject.
